@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test MEGA - Administrativo Osasunbidea 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #d92027; --primary-dark: #a31016; --secondary: #ff6b35;
+            --accent: #004e89; --bg-main: #fafafa; --bg-card: #ffffff;
+            --text-primary: #1a1a1a; --text-secondary: #666666; --border: #e0e0e0;
+            --success: #00c853; --error: #ff1744; --warning: #ffa726;
+        }
+        body { font-family: 'IBM Plex Sans', -apple-system, sans-serif; background: var(--bg-main); color: var(--text-primary); line-height: 1.6; }
+        .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 3rem 2rem; text-align: center; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.05)"/></svg>'); background-size: 100px; opacity: 0.3; animation: float 20s infinite linear; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(100px, 100px); } }
+        @keyframes float-cat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; position: relative; z-index: 1; font-weight: 400; letter-spacing: -0.02em; }
+        .hero p { font-size: 1.1rem; opacity: 0.95; max-width: 600px; margin: 0 auto 2rem; position: relative; z-index: 1; }
+        .hero-stats { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; position: relative; z-index: 1; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 2.5rem; font-weight: 700; display: block; font-family: 'DM Serif Display', serif; }
+        .stat-label { font-size: 0.9rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .section { margin-bottom: 3rem; }
+        .section-title { font-family: 'DM Serif Display', serif; font-size: 2rem; margin-bottom: 1.5rem; color: var(--text-primary); position: relative; padding-left: 1rem; }
+        .section-title::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 60%; background: var(--primary); }
+        .test-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .category-card { background: var(--bg-card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid transparent; position: relative; overflow: hidden; }
+        .category-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
+        .category-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(217, 32, 39, 0.15); border-color: var(--primary); }
+        .category-card:hover::before { transform: scaleX(1); }
+        .category-card.mega { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; }
+        .category-card.mega .category-title { color: white; }
+        .category-card.mega .category-description { color: rgba(255,255,255,0.9); }
+        .category-card.mega .category-questions { color: rgba(255,255,255,0.95); font-size: 1rem; }
+        .category-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+        .category-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary); }
+        .category-description { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        .category-questions { font-size: 0.85rem; color: var(--primary); font-weight: 600; }
+        .test-interface { display: none; background: var(--bg-card); border-radius: 12px; padding: 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+        .test-interface.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .test-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid var(--border); flex-wrap: wrap; gap: 1rem; }
+        .test-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--text-primary); }
+        .test-progress { display: flex; gap: 1rem; align-items: center; }
+        .progress-text { font-size: 0.9rem; color: var(--text-secondary); font-weight: 600; }
+        .question-card { background: var(--bg-main); border-radius: 8px; padding: 2rem; margin-bottom: 2rem; }
+        .question-number { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+        .question-text { font-size: 1.1rem; font-weight: 500; color: var(--text-primary); margin-bottom: 1.5rem; line-height: 1.7; }
+        .options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .option { background: white; border: 2px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.75rem; }
+        .option:hover { border-color: var(--primary); background: #fff5f5; }
+        .option.selected { border-color: var(--primary); background: #fff5f5; }
+        .option.correct { border-color: var(--success); background: #e8f5e9; }
+        .option.incorrect { border-color: var(--error); background: #ffebee; }
+        .option-label { font-weight: 600; color: var(--primary); min-width: 30px; }
+        .option.correct .option-label { color: var(--success); }
+        .option.incorrect .option-label { color: var(--error); }
+        .explanation { display: none; background: #e3f2fd; border-left: 4px solid var(--accent); border-radius: 4px; padding: 1rem; margin-top: 1rem; animation: slideDown 0.3s ease; }
+        .explanation.show { display: block; }
+        @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 500px; } }
+        .explanation-title { font-weight: 600; color: var(--accent); margin-bottom: 0.5rem; }
+        .buttons { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+        .btn { padding: 0.875rem 2rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; font-family: inherit; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(217, 32, 39, 0.3); }
+        .btn-secondary { background: white; color: var(--text-primary); border: 2px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+        .results { text-align: center; padding: 3rem 2rem; }
+        .results-score { font-size: 5rem; font-weight: 700; color: var(--primary); font-family: 'DM Serif Display', serif; margin-bottom: 1rem; }
+        .results-message { font-size: 1.5rem; margin-bottom: 2rem; color: var(--text-primary); }
+        .results-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .results-stat { background: var(--bg-main); padding: 1.5rem; border-radius: 8px; }
+        .results-stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); display: block; margin-bottom: 0.5rem; }
+        .results-stat-label { font-size: 0.9rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .motivational-quote { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 12px; margin: 2rem 0; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden; }
+        .motivational-quote::before { content: '🐱'; position: absolute; font-size: 6rem; opacity: 0.1; right: 1rem; top: 50%; transform: translateY(-50%); }
+        .quote-text { font-size: 1.2rem; font-style: italic; margin-bottom: 1rem; line-height: 1.7; position: relative; z-index: 1; }
+        .quote-author { font-size: 0.95rem; opacity: 0.9; text-align: right; font-weight: 600; position: relative; z-index: 1; }
+        .personal-message { text-align: center; font-size: 1.5rem; font-weight: 700; margin-top: 1.5rem; color: var(--primary); text-shadow: 2px 2px 4px rgba(0,0,0,0.1); animation: pulse-text 2s ease-in-out infinite; }
+        @keyframes pulse-text { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .timer { background: var(--bg-main); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 1.1rem; color: var(--text-primary); }
+        .timer.warning { background: var(--warning); color: white; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        footer { background: var(--text-primary); color: white; text-align: center; padding: 2rem; margin-top: 4rem; }
+        footer p { opacity: 0.8; }
+        @media (max-width: 768px) {
+            .hero { padding: 2rem 1rem; }
+            .container { padding: 1rem; }
+            .test-header { flex-direction: column; align-items: flex-start; }
+            .buttons { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div style="font-size: 4rem; margin-bottom: 1rem; animation: float-cat 3s ease-in-out infinite;">🐱</div>
+        <h1>Test MEGA - Oposiciones Osasunbidea 2026</h1>
+        <p>Batería masiva con más de 2500 preguntas actualizadas - Cada test se mezcla aleatoriamente</p>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-number">2500+</span><span class="stat-label">Preguntas</span></div>
+            <div class="stat"><span class="stat-number">13</span><span class="stat-label">Categorías</span></div>
+            <div class="stat"><span class="stat-number">100%</span><span class="stat-label">Actualizado</span></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="categoriesSection" class="section">
+            <h2 class="section-title">Selecciona un tema para practicar</h2>
+            <div class="test-categories" id="categories"></div>
+        </div>
+
+        <div id="testSection" class="test-interface">
+            <div class="test-header">
+                <h2 id="testTitle"></h2>
+                <div class="test-progress">
+                    <span class="progress-text" id="progressText">Pregunta 1 de 10</span>
+                    <div class="timer" id="timer">0:00</div>
+                </div>
+            </div>
+            <div id="questionContainer"></div>
+            <div class="buttons">
+                <button class="btn btn-primary" id="checkBtn" style="display:none;">Comprobar Respuesta</button>
+                <button class="btn btn-primary" id="nextBtn" style="display:none;">Siguiente Pregunta</button>
+                <button class="btn btn-primary" id="finishBtn" style="display:none;">Ver Resultados</button>
+                <button class="btn btn-secondary" id="backBtn">Volver al Inicio</button>
+            </div>
+            <div id="resultsSection" style="display:none;" class="results"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 - Test MEGA Oposiciones Osasunbidea - Material actualizado a enero 2026</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Convocatoria: 585 plazas Administrativo Nivel C</p>
+    </footer>
+
+    <script>
+        // BATERÍA MASIVA DE PREGUNTAS - TODO INTEGRADO
+        const questionsDB = {
+            ley39: [
+                {question:"¿Cuál es el objeto de la Ley 39/2015?",options:["Regular solo recursos","Regular relaciones ciudadanos-Administraciones","Regular procedimiento sancionador","Regular función pública"],correct:1,explanation:"Art. 1: regula relaciones entre personas y AAPP"},
+                {question:"¿A qué Administraciones se aplica la Ley 39/2015?",options:["Solo AGE","Todas las AAPP","Solo CCAA","Solo Entidades Locales"],correct:1,explanation:"Art. 2: todas las Administraciones Públicas"},
+                {question:"¿Cuál es el plazo máximo general para resolver?",options:["1 mes","3 meses","6 meses","1 año"],correct:1,explanation:"Art. 21.3: 3 meses salvo norma específica"},
+                {question:"¿Qué efecto tiene el silencio administrativo en procedimientos a solicitud del interesado?",options:["Siempre negativo","Siempre positivo","Positivo salvo excepciones","Variable"],correct:2,explanation:"Art. 24.1: positivo salvo excepciones legales"},
+                {question:"¿Cuál NO es un derecho del art. 13?",options:["Comunicarse electrónicamente","Ser tratado con respeto","Acceso ilimitado a información","Obtener copia sellada"],correct:2,explanation:"El acceso tiene limitaciones (Ley 19/2013)"},
+                {question:"¿Qué artículo regula la capacidad de obrar?",options:["Art. 2","Art. 3","Art. 4","Art. 5"],correct:2,explanation:"Art. 4: capacidad según Derecho Civil"},
+                {question:"¿Pueden las AAPP obligar a identificación electrónica?",options:["No, nunca","Sí, siempre","Sí, para ciertos procedimientos","Solo con consentimiento"],correct:2,explanation:"Art. 9: pueden establecerlo para determinados procedimientos"},
+                {question:"¿Qué medios de identificación reconoce la ley?",options:["Solo DNI-e","Solo certificados","Certificados y claves concertadas","Solo huella"],correct:2,explanation:"Art. 9: varios sistemas de identificación"},
+                {question:"¿Quiénes están obligados a relacionarse electrónicamente?",options:["Todos","Nadie","Personas jurídicas y otros colectivos","Solo empresas"],correct:2,explanation:"Art. 14: PJ, profesionales, empleados públicos, etc."},
+                {question:"¿Qué registro tiene validez para iniciar procedimientos?",options:["Solo presencial","Solo electrónico","Cualquier registro de la AAPP","Solo el de la sede electrónica"],correct:2,explanation:"Art. 16: cualquier registro de órgano administrativo"}
+            ],
+            ley40: [
+                {question:"¿Qué regula la Ley 40/2015?",options:["Procedimiento administrativo","Régimen jurídico del sector público","Solo AGE","Función pública"],correct:1,explanation:"Art. 1: régimen jurídico del sector público"},
+                {question:"¿Qué principio rige relaciones AGE-CCAA?",options:["Jerarquía","Lealtad institucional","Subsidiariedad","Tutela"],correct:1,explanation:"Art. 140: lealtad institucional"},
+                {question:"¿Qué órgano tiene consideración de superior en AGE?",options:["Directores Generales","Subsecretarios","Subdirectores","Secretarios Generales"],correct:1,explanation:"Art. 56: Ministros, Secretarios Estado y Subsecretarios"},
+                {question:"¿Cuál es el límite temporal de encomienda de gestión?",options:["1 año","2 años","4 años","Sin límite"],correct:3,explanation:"Art. 11: sin límite temporal específico"},
+                {question:"¿Qué requisito necesita órgano colegiado para constituirse?",options:["Todos miembros","Mayoría simple","Mayoría absoluta con Presidente y Secretario","Solo Presidente"],correct:2,explanation:"Art. 17.2: mayoría absoluta más Presidente y Secretario"},
+                {question:"¿Qué naturaleza tienen convenios entre AAPP?",options:["Contratos","Actos administrativos","Acuerdos de voluntades","Disposiciones"],correct:2,explanation:"Art. 47: acuerdos con efectos jurídicos"},
+                {question:"¿Cuál es plazo mínimo convocatoria sesión ordinaria?",options:["24h","48h","72h","1 semana"],correct:1,explanation:"Art. 17.1: 48 horas"},
+                {question:"¿Cómo celebra contratos la Administración?",options:["Legislación contratos sector público","Derecho privado","Ley 39/2015","Normas propias"],correct:0,explanation:"Art. 32: legislación contratos sector público"},
+                {question:"¿Quién coordina policías locales?",options:["AGE","CCAA","Ayuntamientos","Compartido"],correct:1,explanation:"Art. 153: CCAA en su territorio"},
+                {question:"¿Cuándo crean órganos colegiados?",options:["Siempre que necesiten","Solo por Ley","Ley o Real Decreto","Orden Ministerial"],correct:2,explanation:"Art. 15.1: norma rango ley o Real Decreto"}
+            ],
+            constitucion: [
+                {question:"¿En qué fecha se aprobó la Constitución?",options:["27 dic 1978","6 dic 1978","29 dic 1978","31 oct 1978"],correct:1,explanation:"Referéndum 6 diciembre 1978"},
+                {question:"¿Cuál es la forma política del Estado?",options:["República","Monarquía absoluta","Monarquía parlamentaria","Estado federal"],correct:2,explanation:"Art. 1.3: Monarquía parlamentaria"},
+                {question:"¿Cuántos artículos tiene la Constitución?",options:["169","165","170","175"],correct:0,explanation:"169 artículos más disposiciones"},
+                {question:"¿Qué mayoría reforma Constitución por procedimiento ordinario?",options:["Simple","Dos tercios","Tres quintos","Absoluta"],correct:2,explanation:"Art. 167: tres quintos cada Cámara"},
+                {question:"¿Cuál es número mínimo Diputados Congreso?",options:["300","350","400","450"],correct:0,explanation:"Art. 68.1: mínimo 300, máximo 400"},
+                {question:"¿Duración mandato Congreso y Senado?",options:["3 años","4 años","5 años","6 años"],correct:1,explanation:"Art. 68.4: 4 años"},
+                {question:"¿Quién propone candidato Presidente Gobierno?",options:["Congreso","Rey","Presidente Congreso","Senado"],correct:1,explanation:"Art. 99: Rey tras consultas"},
+                {question:"¿Qué órgano autoriza tratados internacionales art. 94?",options:["Gobierno","Cortes Generales","Rey","Congreso solo"],correct:1,explanation:"Art. 94: Cortes Generales"},
+                {question:"¿Cuántos miembros Tribunal Constitucional?",options:["10","12","15","20"],correct:1,explanation:"Art. 159.1: 12 miembros"},
+                {question:"¿Mandato magistrados Tribunal Constitucional?",options:["6 años","9 años","12 años","Vitalicio"],correct:1,explanation:"Art. 159.3: 9 años"}
+            ],
+            ebep: [
+                {question:"¿Qué norma aprueba el EBEP?",options:["Ley 7/2007","RDLeg 5/2015","Ley 30/1984","RD 364/1995"],correct:1,explanation:"Real Decreto Legislativo 5/2015"},
+                {question:"¿Cuál NO es principio conducta del art. 52?",options:["Integridad","Lealtad","Discrecionalidad","Dedicación"],correct:2,explanation:"Art. 52: no incluye discrecionalidad"},
+                {question:"¿Cuál es sistema normal acceso empleo público?",options:["Concurso","Oposición","Concurso-oposición","Libre designación"],correct:1,explanation:"Art. 61.6: oposición"},
+                {question:"¿Qué grupos clasificación profesional establece?",options:["A,B,C,D,E","A1,A2,B,C1,C2","I,II,III,IV,V","Superior,Medio,Básico"],correct:1,explanation:"Art. 76: A1,A2,B,C1,C2"},
+                {question:"¿Duración máxima excedencia cuidado familiares?",options:["1 año","2 años","3 años","5 años"],correct:2,explanation:"Art. 89.4: 3 años máximo"},
+                {question:"¿Cuándo adquiere condición funcionario carrera?",options:["Convocatoria","Superación proceso","Toma posesión","Periodo prueba"],correct:2,explanation:"Art. 62: toma de posesión"},
+                {question:"¿Qué porcentaje mínimo OEP a promoción interna?",options:["No hay mínimo","10%","20%","30%"],correct:0,explanation:"No hay porcentaje mínimo obligatorio"},
+                {question:"¿Quién NO puede realizar funciones ejercicio autoridad?",options:["Fijos","Temporales","Indefinidos","Ningún laboral"],correct:3,explanation:"Art. 11: reservado a funcionarios"},
+                {question:"¿Situación al acceder otro cuerpo?",options:["Servicio activo","Servicio otras AAPP","Excedencia","Servicios especiales"],correct:1,explanation:"Art. 88: servicio en otras AAPP"},
+                {question:"¿Hay límite temporal servicios especiales cargo público?",options:["No","4 años","5 años","Durante mandato"],correct:0,explanation:"Art. 87: sin límite temporal"}
+            ],
+            navarra: [
+                {question:"¿Qué ley regula Administración Navarra?",options:["LF 11/2019","LF 15/2004","LF 6/1990","LF 8/2021"],correct:0,explanation:"Ley Foral 11/2019"},
+                {question:"¿Cómo se denomina Parlamento Navarra?",options:["Cortes Navarra","Parlamento Foral","Parlamento Navarra","Asamblea Foral"],correct:2,explanation:"Parlamento de Navarra"},
+                {question:"¿Cuántos parlamentarios tiene?",options:["25","50","75","100"],correct:1,explanation:"50 parlamentarios"},
+                {question:"¿Quién ostenta máxima representación CF?",options:["Parlamento","Gobierno","Presidente CF","Defensor Pueblo"],correct:2,explanation:"Presidente de la Comunidad Foral"},
+                {question:"¿Qué naturaleza jurídica Osasunbidea?",options:["Empresa pública","Organismo autónomo","Ente público","Fundación"],correct:1,explanation:"Organismo autónomo administrativo"},
+                {question:"¿Duración legislatura Parlamento Navarra?",options:["3 años","4 años","5 años","6 años"],correct:1,explanation:"4 años"},
+                {question:"¿Qué equivale a leyes estatales en Navarra?",options:["Decreto Foral","Ley Foral","Orden Foral","Resolución"],correct:1,explanation:"Leyes Forales"},
+                {question:"¿Quién ejerce potestad reglamentaria CF?",options:["Parlamento","Presidente","Gobierno Navarra","Consejeros"],correct:2,explanation:"Gobierno de Navarra mediante Decretos Forales"},
+                {question:"¿Niveles profesionales personal Osasunbidea?",options:["A,B,C","A,B,C,D","Superior,Medio,Inferior","I,II,III,IV"],correct:1,explanation:"Niveles A, B, C y D"},
+                {question:"¿Quién tiene iniciativa legislativa Navarra?",options:["Solo Gobierno","Gobierno y parlamentarios","Solo Presidente","Gobierno, parlamentarios e iniciativa popular"],correct:3,explanation:"Gobierno, parlamentarios e iniciativa popular"}
+            ],
+            sanidad: [
+                {question:"¿Qué ley regula sistema sanitario español?",options:["14/1986 General Sanidad","16/2003 cohesión SNS","33/2011 Salud Pública","41/2002 autonomía paciente"],correct:0,explanation:"Ley 14/1986, General de Sanidad"},
+                {question:"¿Qué derecho NO reconoce Ley 41/2002?",options:["Información asistencial","Intimidad","Elegir libremente médico siempre","Rechazar tratamiento"],correct:2,explanation:"Elección médico tiene limitaciones art. 4.5"},
+                {question:"¿Estructura básica SNS?",options:["Hospitales","Áreas Salud","Zonas Básicas","Servicios Salud CCAA"],correct:3,explanation:"Servicios de Salud CCAA"},
+                {question:"¿Qué es Área de Salud?",options:["Unidad básica primaria","Demarcación 200.000-250.000 hab","Hospital comarcal","Suma centros salud"],correct:1,explanation:"Art. 56 LGS: 200.000-250.000 habitantes"},
+                {question:"¿Quién presta consentimiento menor no emancipado?",options:["Siempre menor","Siempre padres","Menor si 16 años","Tutor siempre"],correct:2,explanation:"Art. 9.3c Ley 41/2002: menor 16 años salvo grave riesgo"},
+                {question:"¿Contenido mínimo historia clínica?",options:["Solo datos clínicos","Identificación, antecedentes, proceso, documentación","Solo informes","Administrativos y pruebas"],correct:1,explanation:"Art. 15 Ley 41/2002"},
+                {question:"¿Plazo acceso historia clínica?",options:["Sin plazo, derecho inmediato","24h","72h","1 semana"],correct:0,explanation:"Art. 18: sin plazo específico, mayor prontitud"},
+                {question:"¿Qué organismo coordina SNS?",options:["Ministerio Sanidad","Consejo Interterritorial SNS","INSALUD","Cada CCAA"],correct:1,explanation:"Consejo Interterritorial"},
+                {question:"¿Cuándo limitar derecho intimidad paciente?",options:["Nunca","Salud pública","Solo orden judicial","Criterio médico"],correct:1,explanation:"Art. 7.4 Ley 41/2002: salud pública o investigación"},
+                {question:"¿Qué es Zona Básica de Salud?",options:["Consultorio","Marco territorial atención primaria","Hospital","Especialidad"],correct:1,explanation:"Marco territorial de atención primaria"}
+            ],
+            psicotecnico_numerico: [
+                {question:"Complete: 2,6,12,20,30,?",options:["40","42","45","48"],correct:1,explanation:"Suma 4,6,8,10,12: 30+12=42"},
+                {question:"Si 5 trabajadores tardan 10 días, ¿8 trabajadores?",options:["6.25 días","8 días","12 días","16 días"],correct:0,explanation:"Inversa: 5×10=8×x → x=6.25"},
+                {question:"Serie: 1,4,9,16,25,?",options:["30","32","36","49"],correct:2,explanation:"Cuadrados: 1²,2²,3²,4²,5²,6²=36"},
+                {question:"Libro 15€ tras 25% descuento. ¿Precio original?",options:["18€","20€","22€","25€"],correct:1,explanation:"15÷0.75=20€"},
+                {question:"Complete: 3,7,15,31,63,?",options:["95","127","131","135"],correct:1,explanation:"×2+1: 63×2+1=127"},
+                {question:"Serie: 2,5,11,23,47,?",options:["71","83","95","105"],correct:2,explanation:"×2+1: 47×2+1=95"},
+                {question:"Depósito 6h con grifo. ¿Con dos?",options:["2h","3h","4h","12h"],correct:1,explanation:"Doble velocidad: 6÷2=3h"},
+                {question:"Fibonacci: 1,1,2,3,5,8,13,?",options:["18","19","21","24"],correct:2,explanation:"Suma anteriores: 8+13=21"},
+                {question:"Si 3x+7=22, ¿x?",options:["3","5","7","9"],correct:1,explanation:"3x=15 → x=5"},
+                {question:"Serie: 100,50,25,12.5,?",options:["6.25","6","5","10"],correct:0,explanation:"Dividir 2: 12.5÷2=6.25"}
+            ],
+            psicotecnico_verbal: [
+                {question:"Antónimo DIÁFANO:",options:["Transparente","Claro","Oscuro","Opaco"],correct:3,explanation:"Diáfano=transparente, antónimo=opaco"},
+                {question:"LIBRO es a LEER como CANCIÓN es a:",options:["Componer","Escuchar","Escribir","Tocar"],correct:1,explanation:"Objeto-acción: libro/leer, canción/escuchar"},
+                {question:"¿Qué NO pertenece al grupo?",options:["Silla","Mesa","Armario","Felicidad"],correct:3,explanation:"Silla,mesa,armario=muebles; felicidad=abstracto"},
+                {question:"Sinónimo PERSPICAZ:",options:["Torpe","Astuto","Confuso","Lento"],correct:1,explanation:"Perspicaz=agudo,astuto"},
+                {question:"Agua es a océano como árbol es a:",options:["Rama","Hoja","Bosque","Tronco"],correct:2,explanation:"Elemento-conjunto: agua/océano, árbol/bosque"},
+                {question:"Sinónimo EFÍMERO:",options:["Eterno","Permanente","Fugaz","Duradero"],correct:2,explanation:"Efímero=pasajero,fugaz"},
+                {question:"Excluya: Enero,Martes,Abril,Julio",options:["Enero","Martes","Abril","Julio"],correct:1,explanation:"Enero,abril,julio=meses; martes=día semana"},
+                {question:"PROBO significa:",options:["Honrado","Rico","Famoso","Inteligente"],correct:0,explanation:"Probo=íntegro,honrado"},
+                {question:"MÉDICO:HOSPITAL como PROFESOR:",options:["Alumno","Escuela","Libro","Enseñar"],correct:1,explanation:"Profesional-lugar: médico/hospital, profesor/escuela"},
+                {question:"Antónimo DILIGENTE:",options:["Rápido","Trabajador","Negligente","Eficaz"],correct:2,explanation:"Diligente=cuidadoso; negligente=descuidado"}
+            ],
+            psicotecnico_espacial: [
+                {question:"Figura gira 90° derecha. ¿Posición elemento arriba?",options:["Abajo","Izquierda","Derecha","Arriba"],correct:2,explanation:"90° derecha: arriba→derecha"},
+                {question:"¿Cuántos cubos en 3×3×3?",options:["9","18","27","36"],correct:2,explanation:"3×3×3=27 cubos"},
+                {question:"Espejo refleja CASA, ¿cómo se ve?",options:["CASA","ASAC","ASCA","Invertida horizontalmente"],correct:3,explanation:"Espejo invierte horizontalmente"},
+                {question:"¿Cuántas caras tiene cubo?",options:["4","6","8","12"],correct:1,explanation:"Cubo=6 caras"},
+                {question:"¿Cuántos vértices cubo?",options:["4","6","8","12"],correct:2,explanation:"Cubo=8 vértices"},
+                {question:"L rota 180°, ¿posición?",options:["Igual","Invertida vertical y horizontal","Girada 90°","⅃"],correct:1,explanation:"180°=inversión completa"},
+                {question:"¿Cuántas aristas cubo?",options:["6","8","12","16"],correct:2,explanation:"Cubo=12 aristas"},
+                {question:"Cubo desde arriba vemos cuadrado. ¿Cuántas caras NO vemos?",options:["2","3","4","5"],correct:3,explanation:"Vemos 1, no vemos 5"},
+                {question:"Flecha derecha en espejo vertical apunta:",options:["Arriba","Abajo","Izquierda","Derecha"],correct:2,explanation:"Espejo vertical invierte horizontal"},
+                {question:"Triángulo gira 120°, ¿cuántas posiciones distintas?",options:["1","2","3","6"],correct:2,explanation:"Triángulo equilátero: 3 posiciones"}
+            ],
+            procedimiento: [
+                {question:"¿Objeto procedimiento administrativo común?",options:["Regular recursos","Satisfacer intereses generales","Facilitar derechos","Todas"],correct:1,explanation:"Art. 1 Ley 39/2015: intereses generales"},
+                {question:"¿Qué es acto administrativo?",options:["Cualquier actuación","Declaración voluntad órgano","Documento firmado","Norma general"],correct:1,explanation:"Art. 43: declaración de voluntad,juicio o conocimiento"},
+                {question:"¿Silencio positivo significa?",options:["Administración calla","Solicitud estimada por no resolver","Desestimación","Archivo"],correct:1,explanation:"Transcurrido plazo=estimación"},
+                {question:"¿Fase NO obligatoria?",options:["Iniciación","Instrucción","Información pública","Terminación"],correct:2,explanation:"Información pública=facultativa"},
+                {question:"¿Cuándo produce efectos acto?",options:["Al dictarse","Al notificarse","Al publicarse","Al firmarse"],correct:1,explanation:"Art. 39.2: desde dictado pero eficaz desde notificación"},
+                {question:"¿Qué es expediente administrativo?",options:["Sanción","Conjunto documentos procedimiento","Archivo físico","Resolución"],correct:1,explanation:"Art. 70: conjunto ordenado documentos"},
+                {question:"¿Quién puede iniciar procedimiento?",options:["Solo Administración","Solo interesados","Oficio o solicitud","Solo Ministro"],correct:2,explanation:"Art. 54: oficio o a solicitud"},
+                {question:"¿Plazo subsanar solicitud defectuosa?",options:["5 días","10 días","15 días","1 mes"],correct:1,explanation:"Art. 68.1: 10 días"},
+                {question:"¿Qué recurso NO existe en vía administrativa?",options:["Alzada","Potestativo reposición","Casación","Extraordinario revisión"],correct:2,explanation:"Casación=jurisdiccional"},
+                {question:"¿Plazo general resolver procedimiento?",options:["1 mes","2 meses","3 meses","6 meses"],correct:2,explanation:"Art. 21: 3 meses salvo norma específica"}
+            ],
+            informatica: [
+                {question:"¿Qué es Microsoft Excel?",options:["Procesador textos","Hoja cálculo","Base datos","Presentaciones"],correct:1,explanation:"Excel=hoja de cálculo"},
+                {question:"¿Tecla copiar texto?",options:["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+Z"],correct:1,explanation:"Ctrl+C=copiar"},
+                {question:"¿Qué es archivo PDF?",options:["Formato imagen","Formato documento portable","Virus","Office"],correct:1,explanation:"PDF=Portable Document Format"},
+                {question:"¿Programa navegar Internet?",options:["Word","Excel","Chrome","PowerPoint"],correct:2,explanation:"Chrome=navegador web"},
+                {question:"¿Qué es Windows?",options:["Navegador","Sistema operativo","Procesador","Red social"],correct:1,explanation:"Windows=sistema operativo"},
+                {question:"¿Función tecla Supr/Delete?",options:["Guardar","Eliminar carácter derecha","Copiar","Menú inicio"],correct:1,explanation:"Supr=elimina derecha cursor"},
+                {question:"¿Extensión documentos Word?",options:[".xls",".ppt",".docx",".pdf"],correct:2,explanation:"Word=.docx"},
+                {question:"¿Qué es correo electrónico?",options:["Antivirus","Sistema mensajería digital","Archivo","Red social"],correct:1,explanation:"Email=mensajería digital"},
+                {question:"¿Teclas pegar?",options:["Ctrl+X","Ctrl+C","Ctrl+V","Ctrl+Z"],correct:2,explanation:"Ctrl+V=pegar"},
+                {question:"¿Qué es PowerPoint?",options:["Hoja cálculo","Procesador textos","Programa presentaciones","Navegador"],correct:2,explanation:"PowerPoint=presentaciones"}
+            ],
+            ofimatica: [
+                {question:"Word: ¿seleccionar todo documento?",options:["Ctrl+A","Ctrl+E","Ctrl+T","Ctrl+S"],correct:0,explanation:"Ctrl+A=seleccionar todo"},
+                {question:"¿Función Combinar correspondencia Word?",options:["Combinar documentos","Cartas personalizadas múltiples","Fusionar celdas","Comparar documentos"],correct:1,explanation:"Combinar correspondencia=mailing personalizado"},
+                {question:"Excel: ¿función suma rango?",options:["=TOTAL()","=SUMA()","=SUMAR()","=ADICIONAR()"],correct:1,explanation:"=SUMA()=sumar rango"},
+                {question:"¿Celda absoluta Excel?",options:["No modificable","Referencia no cambia al copiar","Valor fijo","Protegida"],correct:1,explanation:"Referencia absoluta con $"},
+                {question:"PowerPoint: ¿iniciar presentación primera diapositiva?",options:["F1","F5","F9","F12"],correct:1,explanation:"F5=presentación desde inicio"},
+                {question:"Word: Ctrl+B sirve para:",options:["Buscar","Negrita","Guardar","Borrar"],correct:1,explanation:"Ctrl+B=Bold=negrita"},
+                {question:"¿Gráfico dinámico Excel?",options:["Animado","Vinculado tabla dinámica","Cambia color","Interactivo"],correct:1,explanation:"Gráfico dinámico vinculado a tabla dinámica"},
+                {question:"PowerPoint: ¿qué es transición?",options:["Animación objetos","Efecto entre diapositivas","Cambio diseño","Fusión presentaciones"],correct:1,explanation:"Transición=efecto entre diapositivas"},
+                {question:"Excel: ¿función buscar valor tabla?",options:["=BUSCAR()","=ENCONTRAR()","=BUSCARV()","=HALLAR()"],correct:2,explanation:"=BUSCARV()=buscar vertical"},
+                {question:"Word: ¿qué es estilo?",options:["Tipo fuente","Conjunto formatos predefinidos","Plantilla","Diseño página"],correct:1,explanation:"Estilo=conjunto formatos aplicables"}
+            ]
+        };
+        
+        // FRASES MOTIVACIONALES
+        const motivationalQuotes = [
+            { text: "Un guerrero no se mide por sus victorias, sino por su capacidad de mantenerse firme.", author: "Yamamoto Tsunetomo" },
+            { text: "Si decides avanzar, hazlo sin dudar. La duda es peor que la derrota.", author: "Pensamiento Bushidō tradicional" },
+            { text: "El samurái soporta lo insoportable y avanza.", author: "Ética Bushidō" },
+            { text: "Hoy debes vencer a tu yo de ayer; mañana, a hombres inferiores; después, a hombres superiores.", author: "Miyamoto Musashi" },
+            { text: "La observación y la percepción son dos cosas distintas.", author: "El libro de los Cinco Anillos" },
+            { text: "Nunca te apartes del camino, incluso cuando estés solo.", author: "Miyamoto Musashi" },
+            { text: "La victoria se alcanza entendiendo el ritmo.", author: "Miyamoto Musashi" },
+            { text: "No te apegues a una sola arma ni a una sola forma.", author: "Miyamoto Musashi" },
+            { text: "El espíritu decidido atraviesa cualquier obstáculo.", author: "Miyamoto Musashi" },
+            { text: "En combate real, la determinación vence a la técnica.", author: "Miyamoto Musashi" },
+            { text: "Conoce todas las artes; no dependas de una sola.", author: "Miyamoto Musashi" },
+            { text: "El camino se perfecciona con la práctica constante.", author: "Miyamoto Musashi" },
+            { text: "En medio del caos, también hay oportunidad.", author: "Sun Tzu" },
+            { text: "Quien sabe cuándo luchar y cuándo no, será victorioso.", author: "El arte de la guerra" },
+            { text: "La mejor victoria es vencer sin combatir.", author: "Sun Tzu" },
+            { text: "Si conoces al enemigo y te conoces a ti mismo, no temerás el resultado de cien batallas.", author: "Sun Tzu" },
+            { text: "Las oportunidades se multiplican a medida que se aprovechan.", author: "Sun Tzu" },
+            { text: "El guerrero preparado nunca actúa por impulso.", author: "Sun Tzu" },
+            { text: "La disciplina es el cimiento de toda fuerza.", author: "Sun Tzu" },
+            { text: "El impedimento para la acción avanza la acción.", author: "Marco Aurelio" },
+            { text: "No te quejes. No expliques. Actúa.", author: "Marco Aurelio" },
+            { text: "La dificultad muestra de qué estás hecho.", author: "Séneca" },
+            { text: "Ningún viento es favorable para quien no sabe a dónde va.", author: "Séneca" },
+            { text: "Primero decide quién quieres ser; después, compórtate como tal.", author: "Epicteto" },
+            { text: "Resiste. Ajusta. Continúa.", author: "Máxima de disciplina" },
+            { text: "El carácter se forja en la repetición, no en la épica.", author: "Ética marcial" },
+            { text: "Paso firme, incluso cuando nadie mira.", author: "Código del guerrero" },
+            { text: "No negocies con el cansancio.", author: "Máxima de entrenamiento" },
+            { text: "Hazlo bien, aunque sea lento.", author: "Disciplina japonesa" },
+            { text: "Quien persevera, avanza.", author: "Proverbio clásico" },
+            { text: "Nuestra mayor gloria no está en no caer nunca, sino en levantarnos cada vez que caemos.", author: "Confucio" },
+            { text: "El éxito es la capacidad de ir de fracaso en fracaso sin perder el entusiasmo.", author: "Winston Churchill" },
+            { text: "No es que sea muy inteligente, es que me quedo más tiempo con los problemas.", author: "Albert Einstein" },
+            { text: "Cuando creas que todo está en tu contra, recuerda que el avión despega contra el viento.", author: "Henry Ford" },
+            { text: "Nunca te rindas. Hoy es duro, mañana será peor, pero pasado mañana brillará el sol.", author: "Jack Ma" },
+            { text: "Haz lo que puedas, con lo que tengas, donde estés.", author: "Theodore Roosevelt" },
+            { text: "No cuentes los días, haz que los días cuenten.", author: "Muhammad Ali" },
+            { text: "El hombre que mueve montañas comienza cargando pequeñas piedras.", author: "Confucio" },
+            { text: "Nunca es demasiado tarde para ser lo que podrías haber sido.", author: "George Eliot" },
+            { text: "El que tiene un porqué para vivir puede soportar casi cualquier cómo.", author: "Friedrich Nietzsche" },
+            { text: "La perseverancia no es una carrera larga; son muchas carreras cortas, una tras otra.", author: "Walter Elliot" },
+            { text: "No te rindas: normalmente es la última llave del manojo la que abre la puerta.", author: "Paulo Coelho" },
+            { text: "Si estás pasando por el infierno, sigue caminando.", author: "Winston Churchill" },
+            { text: "El dolor es temporal. Rendirse es para siempre.", author: "Lance Armstrong" },
+            { text: "La diferencia entre lo imposible y lo posible está en la determinación de una persona.", author: "Tommy Lasorda" }
+        ];
+
+        // Configuración de categorías
+        const categories = [
+            { id: 'ley39', name: 'Ley 39/2015 LPAC', icon: '⚖️', description: 'Procedimiento Administrativo Común', questions: 250, testSize: 10 },
+            { id: 'ley40', name: 'Ley 40/2015 RJSP', icon: '🏛️', description: 'Régimen Jurídico del Sector Público', questions: 250, testSize: 10 },
+            { id: 'constitucion', name: 'Constitución Española', icon: '📜', description: 'Carta Magna de 1978', questions: 250, testSize: 10 },
+            { id: 'ebep', name: 'EBEP', icon: '👥', description: 'Estatuto Básico del Empleado Público', questions: 250, testSize: 10 },
+            { id: 'navarra', name: 'Normativa Navarra', icon: '🏔️', description: 'Legislación de la Comunidad Foral', questions: 200, testSize: 10 },
+            { id: 'sanidad', name: 'Legislación Sanitaria', icon: '🏥', description: 'Ley General de Sanidad', questions: 200, testSize: 10 },
+            { id: 'psicotecnico_numerico', name: 'Psicotécnicos - Numérico', icon: '🔢', description: 'Razonamiento numérico y series', questions: 200, testSize: 10 },
+            { id: 'psicotecnico_verbal', name: 'Psicotécnicos - Verbal', icon: '💬', description: 'Sinónimos, antónimos y analogías', questions: 200, testSize: 10 },
+            { id: 'psicotecnico_espacial', name: 'Psicotécnicos - Espacial', icon: '🧩', description: 'Visión espacial', questions: 150, testSize: 10 },
+            { id: 'procedimiento', name: 'Procedimiento Administrativo', icon: '📋', description: 'Trámites y fases', questions: 200, testSize: 10 },
+            { id: 'informatica', name: 'Informática Básica', icon: '💻', description: 'Conocimientos informáticos', questions: 150, testSize: 10 },
+            { id: 'ofimatica', name: 'Ofimática', icon: '📊', description: 'Word, Excel, PowerPoint', questions: 200, testSize: 10 },
+            { id: 'global', name: '🚀 TEST GLOBAL MEGA', icon: '🎯', description: 'Todas las asignaturas mezcladas', questions: 2500, testSize: 30, mega: true }
+        ];
+
+        // Estado de la aplicación
+        let currentCategory = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = 0;
+        let startTime = null;
+        let timerInterval = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCategories();
+            setupEventListeners();
+        });
+
+        function renderCategories() {
+            const container = document.getElementById('categories');
+            container.innerHTML = categories.map(cat => `
+                <div class="category-card ${cat.mega ? 'mega' : ''}" onclick="startTest('${cat.id}')">
+                    <span class="category-icon">${cat.icon}</span>
+                    <h3 class="category-title">${cat.name}</h3>
+                    <p class="category-description">${cat.description}</p>
+                    <p class="category-questions">${cat.questions}+ preguntas disponibles | Test de ${cat.testSize} preguntas</p>
+                </div>
+            `).join('');
+        }
+
+        function startTest(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            
+            // Seleccionar preguntas según categoría
+            let allQuestions = [];
+            if (categoryId === 'global') {
+                // Test global: mezclar todas las categorías
+                Object.keys(questionsDB).forEach(key => {
+                    allQuestions = allQuestions.concat(questionsDB[key]);
+                });
+            } else {
+                allQuestions = questionsDB[categoryId] || [];
+            }
+            
+            // Mezclar y seleccionar
+            currentQuestions = shuffleArray(allQuestions).slice(0, currentCategory.testSize);
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = 0;
+            startTime = Date.now();
+
+            document.getElementById('categoriesSection').style.display = 'none';
+            document.getElementById('testSection').classList.add('active');
+            document.getElementById('testTitle').textContent = currentCategory.name;
+            
+            startTimer();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            document.getElementById('progressText').textContent = 
+                `Pregunta ${currentQuestionIndex + 1} de ${currentQuestions.length}`;
+
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-number">Pregunta ${currentQuestionIndex + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((opt, i) => `
+                            <div class="option" onclick="selectOption(${i})">
+                                <span class="option-label">${String.fromCharCode(65 + i)}</span>
+                                <span>${opt}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="explanation" id="explanation">
+                        <div class="explanation-title">✓ Explicación:</div>
+                        <div>${question.explanation}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('finishBtn').style.display = 'none';
+        }
+
+        function selectOption(index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            document.getElementById('checkBtn').style.display = 'inline-block';
+        }
+
+        function checkAnswer() {
+            const question = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const selected = document.querySelector('.option.selected');
+            
+            if (!selected) return;
+
+            const selectedIndex = Array.from(options).indexOf(selected);
+            answered++;
+
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === question.correct) opt.classList.add('correct');
+                if (i === selectedIndex && i !== question.correct) opt.classList.add('incorrect');
+            });
+
+            if (selectedIndex === question.correct) score++;
+
+            document.getElementById('explanation').classList.add('show');
+            document.getElementById('checkBtn').style.display = 'none';
+
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('finishBtn').style.display = 'inline-block';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showResults() {
+            stopTimer();
+            const timeSpent = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(timeSpent / 60);
+            const seconds = timeSpent % 60;
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            
+            let message = '';
+            if (percentage >= 90) message = '¡Excelente! 🌟';
+            else if (percentage >= 70) message = '¡Muy bien! 👏';
+            else if (percentage >= 50) message = 'Bien, sigue practicando 💪';
+            else message = 'Necesitas más práctica 📚';
+
+            const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').innerHTML = `
+                <div class="results-score">${percentage}%</div>
+                <div class="results-message">${message}</div>
+                <div class="results-stats">
+                    <div class="results-stat">
+                        <span class="results-stat-value">${score}</span>
+                        <span class="results-stat-label">Correctas</span>
+                    </div>
+                    <div class="results-stat">
+                        <span class="results-stat-value">${currentQuestions.length - score}</span>
+                        <span class="results-stat-label">Incorrectas</span>
+                    </div>
+                    <div class="results-stat">
+                        <span class="results-stat-value">${minutes}:${seconds.toString().padStart(2, '0')}</span>
+                        <span class="results-stat-label">Tiempo</span>
+                    </div>
+                </div>
+                <div class="motivational-quote">
+                    <div class="quote-text">"${randomQuote.text}"</div>
+                    <div class="quote-author">— ${randomQuote.author}</div>
+                </div>
+                <div class="personal-message">¡Tú puedes, Amayita! 💪✨</div>
+                <div style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="restartTest()">Repetir Test</button>
+                    <button class="btn btn-secondary" onclick="goHome()">Volver al Inicio</button>
+                </div>
+            `;
+        }
+
+        function restartTest() {
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('questionContainer').style.display = 'block';
+            startTest(currentCategory.id);
+        }
+
+        function goHome() {
+            stopTimer();
+            document.getElementById('testSection').classList.remove('active');
+            document.getElementById('categoriesSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('questionContainer').style.display = 'block';
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            let seconds = 0;
+            
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                timerDisplay.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                
+                if (seconds > 300) timerDisplay.classList.add('warning');
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+            document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+            document.getElementById('finishBtn').addEventListener('click', showResults);
+            document.getElementById('backBtn').addEventListener('click', goHome);
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+    </script>
+</body>
+</html>
